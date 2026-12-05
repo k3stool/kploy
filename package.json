@@ -1,0 +1,35 @@
+{
+  "name": "kploy",
+  "version": "1.0.0",
+  "description": "TUI interactiva para desplegar y administrar unidades de contenedores y compose en k3s con afinidad por agente, registry local (Zot) y contrato tsure.io/*",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "kploy": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.tsx",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "build:sea": "node scripts/build-sea.mjs",
+    "build:sea:linux": "node scripts/build-sea.mjs --target linux",
+    "build:sea:win": "node scripts/build-sea.mjs --target win"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "ink": "^8.0.0",
+    "react": "^19.3.0",
+    "yaml": "^2.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "esbuild": "^0.28.0",
+    "tsx": "^4.23.0",
+    "typescript": "^5.8.0"
+  }
+}
