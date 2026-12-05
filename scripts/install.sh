@@ -153,13 +153,17 @@ fi
 chmod +x "${TMP_DIR}/${ASSET_NAME}"
 
 mkdir -p "$INSTALL_DIR" 2>/dev/null || true
+STAGED_BIN="${INSTALL_DIR}/.${BIN_NAME}.new.$$"
 if [[ -w "$INSTALL_DIR" ]]; then
-  mv -f "${TMP_DIR}/${ASSET_NAME}" "$TARGET_BIN"
+  cp "${TMP_DIR}/${ASSET_NAME}" "$STAGED_BIN"
+  chmod 0755 "$STAGED_BIN"
+  mv -f "$STAGED_BIN" "$TARGET_BIN"
 elif command -v sudo >/dev/null 2>&1; then
   info "Se requieren permisos de administrador para escribir en ${INSTALL_DIR}..."
   sudo mkdir -p "$INSTALL_DIR"
-  sudo mv -f "${TMP_DIR}/${ASSET_NAME}" "$TARGET_BIN"
-  sudo chmod 0755 "$TARGET_BIN"
+  sudo cp "${TMP_DIR}/${ASSET_NAME}" "$STAGED_BIN"
+  sudo chmod 0755 "$STAGED_BIN"
+  sudo mv -f "$STAGED_BIN" "$TARGET_BIN"
 else
   fail "Sin permisos de escritura en ${INSTALL_DIR}. Define KPLOY_INSTALL_DIR=\$HOME/.local/bin y reintenta."
 fi

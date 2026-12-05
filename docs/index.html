@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>kploy — Gestor TUI de Deploys (Contenedor / Compose) para k3s</title>
+    <meta
+      name="description"
+      content="Herramienta TUI interactiva para desplegar y administrar contenedores y stacks Compose en k3s con métricas de CPU/RAM en vivo sin metrics-server, soporte nativo de Containerfile y Zot."
+    />
+    <link rel="icon" type="image/jpeg" href="images/logo.jpeg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#inicio" class="brand">
+          <img src="images/logo.jpeg" alt="Logo de kploy" class="brand-logo" />
+          <span>kploy</span>
+          <span class="version-pill" data-release-version>v1.0.0</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#caracteristicas">Características</a>
+          <a href="#recorrido">Recorrido visual</a>
+          <a href="#instalacion">Instalación y Releases</a>
+          <a href="#contrato">Contrato tsure.io/*</a>
+          <a href="#atajos">Atajos</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a
+            href="https://github.com/k3stool/kploy"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-ghost"
+          >
+            GitHub
+          </a>
+          <a href="#instalacion" class="btn btn-primary">Descargar</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>TUI Interactiva · k3s · Ecosistema tsure.io/*</span>
+            </div>
+
+            <h1>
+              Despliega <span class="gradient-text">Contenedores y Compose</span> en k3s desde una sola TUI.
+            </h1>
+
+            <p class="hero-subtitle">
+              <strong>kploy</strong> convierte cada aplicación o stack multi-contenedor en una
+              <strong>unidad de despliegue limpia</strong>, con medidores de CPU y RAM en vivo sin
+              <code class="inline-code">metrics-server</code>, soporte para
+              <code class="inline-code">Containerfile</code> e integración nativa con
+              <strong>Zot</strong>. Sin operadores, sin CRDs y dependiendo únicamente de
+              <code class="inline-code">kubectl</code>.
+            </p>
+
+            <div class="quick-install">
+              <div class="quick-install-header">
+                <span class="quick-install-tag">Linux x64 · Instalación y actualización rápida</span>
+                <span>Apunta siempre al último release</span>
+              </div>
+              <div class="code-row">
+                <code><span class="prompt-char">$</span>curl -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.sh | bash</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy="curl -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.sh | bash"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-cta">
+              <a
+                href="https://github.com/k3stool/kploy/releases/latest/download/kploy-linux-x64"
+                class="btn btn-primary"
+                data-download-linux
+              >
+                Descargar Linux (x64)
+              </a>
+              <a
+                href="https://github.com/k3stool/kploy/releases/latest/download/kploy-win-x64.exe"
+                class="btn btn-secondary"
+                data-download-win
+              >
+                Descargar Windows (.exe)
+              </a>
+              <a
+                href="https://github.com/k3stool/kploy/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-ghost"
+                data-release-page
+              >
+                Ver Release <span data-release-version>v1.0.0</span> ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-brand-card">
+              <img src="images/logo.jpeg" alt="Emblema oficial de kploy" />
+              <div class="hero-brand-meta">
+                <h3>Binario autocontenido · Cero dependencias</h3>
+                <p>
+                  Ejecuta <code class="inline-code">kploy</code> en Linux o Windows sin instalar Node.js.
+                  Compatible con <code class="inline-code">k3access</code>, <code class="inline-code">klared</code>,
+                  <code class="inline-code">kpg</code>, <code class="inline-code">k3g</code> y <code class="inline-code">tacl</code>.
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="terminal-frame"
+              data-lightbox-src="images/dashboard.png"
+              data-lightbox-caption="Dashboard principal de kploy: métricas de CPU/RAM en tiempo real, sesión Zot activa y lista limpia de unidades."
+            >
+              <div class="terminal-bar">
+                <div class="terminal-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span>kploy — Dashboard principal (k3s)</span>
+                <span>Click para ampliar</span>
+              </div>
+              <img src="images/dashboard.png" alt="Dashboard principal de kploy" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HIGHLIGHTS -->
+      <section class="highlights" aria-label="Resumen técnico">
+        <div class="container highlights-grid">
+          <div class="highlight-item">
+            <div class="highlight-value">0 CRDs · 0 Operadores</div>
+            <div class="highlight-label">Solo requiere <code class="inline-code">kubectl</code> y tu kubeconfig local.</div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-value">CPU / RAM en vivo</div>
+            <div class="highlight-label">Lee el endpoint nativo del kubelet sin instalar <code class="inline-code">metrics-server</code>.</div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-value">Compose + Containerfile</div>
+            <div class="highlight-label">Build &amp; push automático a Zot, <code class="inline-code">.env</code> a Secret y volúmenes a ConfigMap.</div>
+          </div>
+          <div class="highlight-item">
+            <div class="highlight-value">Auto-Diagnóstico</div>
+            <div class="highlight-label">Captura pods, eventos y logs antes del rollback automático para señalar la causa raíz.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURES -->
+      <section id="caracteristicas" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">¿Por qué kploy?</div>
+            <h2>Todo el ciclo de vida de un deploy en k3s, sin pelear con manifiestos repetitivos</h2>
+            <p>
+              Desplegar en un clúster k3s minimalista suele implicar mantener a mano Deployments,
+              Services, Secrets, ConfigMaps, PVCs, afinidad por nodo y configuración de registry.
+              <strong>kploy</strong> unifica todo ese flujo en una interfaz rápida de teclado.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card">
+              <div class="feature-icon">01</div>
+              <h3>Dashboard limpio por unidad</h3>
+              <p>
+                Filtra exclusivamente deploys marcados con <code class="inline-code">tsure.io/kploy=true</code>
+                y los agrupa por <code class="inline-code">tsure.io/kploy-id</code>. Un stack Compose con
+                varios servicios se muestra como una sola fila con estado agregado
+                (<code class="inline-code">Healthy</code>, <code class="inline-code">Degraded</code>,
+                <code class="inline-code">Pending</code> o <code class="inline-code">Paused</code>).
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">02</div>
+              <h3>Métricas reales sin metrics-server</h3>
+              <p>
+                Consulta directamente <code class="inline-code">/api/v1/nodes/&lt;nodo&gt;/proxy/stats/summary</code>
+                para mostrar barras en vivo de CPU y RAM en el Dashboard, en el selector de agentes al
+                crear un deploy, en <code class="inline-code">(l) Agentes/Audit</code> y en
+                <code class="inline-code">kploy --check</code>.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">03</div>
+              <h3>Contenedor único o Compose + Containerfile</h3>
+              <p>
+                Soporta imagen desde Zot o Docker Hub, carga de archivos <code class="inline-code">.env</code>
+                enviados a <code class="inline-code">Secret</code> por <code class="inline-code">stdin</code>,
+                archivos locales de <code class="inline-code">volumes:</code> convertidos a
+                <code class="inline-code">ConfigMap</code> con <code class="inline-code">subPath</code>,
+                <code class="inline-code">shm_size</code>, <code class="inline-code">init: true</code> y
+                construcción de <code class="inline-code">Containerfile</code> con Podman/Docker.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">04</div>
+              <h3>Doble barra y Auto-Diagnóstico</h3>
+              <p>
+                Combina una barra de <strong>Preparación</strong> con la estimación de
+                <strong>Deploy k3s</strong> y log de levantamiento en vivo. Si falla el rollout, captura
+                pods, exit codes, eventos y logs <em>antes</em> del rollback automático para diagnosticar
+                <code class="inline-code">ImagePullBackOff</code>, <code class="inline-code">OOMKilled</code>,
+                <code class="inline-code">CrashLoopBackOff</code> o afinidad.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">05</div>
+              <h3>Zot nativo + auto-configuración k3s</h3>
+              <p>
+                Guarda la sesión en <code class="inline-code">~/.config/kploy/zot.json</code>
+                (<code class="inline-code">0600</code>), soporta HTTP, HTTPS y HTTPS autofirmado, y ofrece
+                instalación guiada por SSH de <code class="inline-code">/etc/rancher/k3s/registries.yaml</code>
+                en los nodos. Si no usas Zot, opera sin bloqueos con imágenes públicas.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">06</div>
+              <h3>Edición por pestañas y Limpieza completa</h3>
+              <p>
+                Modifica <code class="inline-code">Agentes</code>, <code class="inline-code">Visibilidad</code>,
+                <code class="inline-code">Mover</code> sin corte, <code class="inline-code">Imagen</code> o
+                <code class="inline-code">Recursos</code> sin recrear la unidad. Al eliminar, elige entre
+                modo estándar o <strong>Limpieza completa</strong> en 8 pasos (k3s, labels, manifests Zot y caché local).
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISUAL TOUR -->
+      <section id="recorrido" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Recorrido visual</div>
+            <h2>Conoce cada pantalla de la TUI</h2>
+            <p>
+              Haz clic sobre cualquier captura para abrirla a pantalla completa y navegar con las flechas del teclado.
+            </p>
+          </div>
+
+          <div class="gallery-grid">
+            <article class="shot-card shot-featured">
+              <div
+                class="shot-media"
+                data-lightbox-src="images/dashboard.png"
+                data-lightbox-caption="1. Dashboard principal: estado de agentes con CPU/RAM en tiempo real, indicador zot:✓ y tabla de unidades gestionadas por kploy."
+              >
+                <img src="images/dashboard.png" alt="Dashboard principal de kploy" loading="lazy" />
+                <span class="shot-zoom-badge">Ampliar ↗</span>
+              </div>
+              <div class="shot-body">
+                <div class="shot-step">01 · Dashboard principal</div>
+                <h3>Estado de agentes y unidades en tiempo real</h3>
+                <p>
+                  Muestra el consumo vivo de CPU y RAM por nodo agente, el indicador de sesión
+                  <code class="inline-code">zot:✓</code> en el encabezado y una tabla limpia con
+                  únicamente las unidades creadas con <code class="inline-code">kploy</code>.
+                </p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div
+                class="shot-media"
+                data-lightbox-src="images/create-deploy.png"
+                data-lightbox-caption="2. Creación guiada (n): navegación ↑/↓ por Identidad, Visibilidad, selector Contenedor/Compose, Agentes y Vista Previa."
+              >
+                <img src="images/create-deploy.png" alt="Pantalla de creación de deploy" loading="lazy" />
+                <span class="shot-zoom-badge">Ampliar ↗</span>
+              </div>
+              <div class="shot-body">
+                <div class="shot-step">02 · Tecla n</div>
+                <h3>Añadir nuevo deploy (Contenedor o Compose)</h3>
+                <p>
+                  Auto-saneamiento DNS-1123 del nombre, detección estricta de namespaces
+                  <code class="inline-code">k3access</code>, selector 1×2 Contenedor/Compose,
+                  réplicas automáticas por agente y vista previa en vivo antes de desplegar.
+                </p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div
+                class="shot-media"
+                data-lightbox-src="images/deploy-progress.png"
+                data-lightbox-caption="3. Progreso de despliegue: doble barra (Preparación + Deploy k3s), log de levantamiento en vivo y Auto-Diagnóstico."
+              >
+                <img src="images/deploy-progress.png" alt="Progreso y log de levantamiento" loading="lazy" />
+                <span class="shot-zoom-badge">Ampliar ↗</span>
+              </div>
+              <div class="shot-body">
+                <div class="shot-step">03 · Despliegue seguro</div>
+                <h3>Doble barra de progreso y Auto-Diagnóstico</h3>
+                <p>
+                  Muestra la preparación, estimación del rollout en k3s y la salida real de arranque.
+                  Ante un fallo, ejecuta rollback automático y despliega el recuadro de diagnóstico con causa raíz.
+                </p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div
+                class="shot-media"
+                data-lightbox-src="images/inspect-deploy.png"
+                data-lightbox-caption="4. Inspección detallada (Enter / i): URLs internas para klared, NodePort por puerto, pods, logs recientes y eventos."
+              >
+                <img src="images/inspect-deploy.png" alt="Inspección detallada de una unidad" loading="lazy" />
+                <span class="shot-zoom-badge">Ampliar ↗</span>
+              </div>
+              <div class="shot-body">
+                <div class="shot-step">04 · Tecla Enter / i</div>
+                <h3>Inspección detallada de la unidad</h3>
+                <p>
+                  Presenta las URLs internas descubribles desde <code class="inline-code">klared</code>,
+                  los mapeos <code class="inline-code">NodePort</code> etiquetados por puerto, pods,
+                  nodos, logs recientes y alertas en vivo si el pod sufre <code class="inline-code">OOMKilled</code>.
+                </p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div
+                class="shot-media"
+                data-lightbox-src="images/edit-tabs.png"
+                data-lightbox-caption="5. Edición por pestañas (e): Agentes, Visibilidad, Mover entre nodos sin corte, Imagen y Recursos."
+              >
+                <img src="images/edit-tabs.png" alt="Panel de edición por pestañas" loading="lazy" />
+                <span class="shot-zoom-badge">Ampliar ↗</span>
+              </div>
+              <div class="shot-body">
+                <div class="shot-step">05 · Tecla e</div>
+                <h3>Edición por pestañas sin recrear el deploy</h3>
+                <p>
+                  Ajusta agentes asignados, cambia visibilidad (<code class="inline-code">Ninguno</code>,
+                  <code class="inline-code">Interno</code>, <code class="inline-code">Expuesto</code>),
+                  traslada entre nodos sin corte, actualiza la imagen o ajusta límites de CPU/RAM.
+                </p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div
+                class="shot-media"
+                data-lightbox-src="images/zot-config.png"
+                data-lightbox-caption="6. Panel de configuración de Zot (g): HTTP/HTTPS/sin TLS, catálogo y auto-instalador de registries.yaml en nodos k3s."
+              >
+                <img src="images/zot-config.png" alt="Panel de configuración de Zot" loading="lazy" />
+                <span class="shot-zoom-badge">Ampliar ↗</span>
+              </div>
+              <div class="shot-body">
+                <div class="shot-step">06 · Tecla g</div>
+                <h3>Configuración de Zot y cliente k3s</h3>
+                <p>
+                  Configura IP/URL, modo TLS, puerto y credenciales; valida el catálogo OCI y verifica
+                  <code class="inline-code">/etc/rancher/k3s/registries.yaml</code> con instalador
+                  automático vía SSH en los agentes k3s.
+                </p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div
+                class="shot-media"
+                data-lightbox-src="images/delete-clean.png"
+                data-lightbox-caption="7. Eliminación y limpieza completa (x): modo Estándar (solo k3s) o Limpieza completa en 8 pasos."
+              >
+                <img src="images/delete-clean.png" alt="Modal de eliminación y limpieza completa" loading="lazy" />
+                <span class="shot-zoom-badge">Ampliar ↗</span>
+              </div>
+              <div class="shot-body">
+                <div class="shot-step">07 · Tecla x</div>
+                <h3>Eliminación estándar o limpieza profunda</h3>
+                <p>
+                  Elige entre retirar únicamente los recursos de Kubernetes o ejecutar la limpieza
+                  completa en 8 pasos retirando workloads, labels en nodos/namespaces, manifests en Zot y caché local.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTALLATION & RELEASES -->
+      <section id="instalacion" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Instalación y descargas</div>
+            <h2>Binarios autocontenidos e instalador/actualizador con curl</h2>
+            <p>
+              Descarga directamente el ejecutable autocontenido desde GitHub Releases (no requiere Node.js)
+              o usa el script oficial para instalar y mantener actualizado <code class="inline-code">kploy</code>.
+            </p>
+          </div>
+
+          <div class="release-banner">
+            <div class="release-info">
+              <h3>
+                Último Release disponible
+                <span class="version-pill" data-release-version>v1.0.0</span>
+              </h3>
+              <p id="release-date">
+                Binarios autocontenidos para Linux x64 y Windows x64 con verificación de integridad SHA-256.
+              </p>
+            </div>
+            <a
+              href="https://github.com/k3stool/kploy/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+              data-release-page
+            >
+              Ver notas del Release en GitHub ↗
+            </a>
+          </div>
+
+          <div class="download-cards">
+            <div class="download-card">
+              <div class="download-card-top">
+                <h3>
+                  <span>Linux</span>
+                  <span class="arch-badge">x86_64 · ELF</span>
+                </h3>
+                <p>Binario autocontenido <code class="inline-code">kploy-linux-x64</code> listo para ejecutar en cualquier distribución moderna.</p>
+                <div class="asset-meta" id="meta-linux">Último release · Sin Node.js</div>
+              </div>
+              <a
+                href="https://github.com/k3stool/kploy/releases/latest/download/kploy-linux-x64"
+                class="btn btn-primary"
+                data-download-linux
+              >
+                Descargar kploy-linux-x64
+              </a>
+            </div>
+
+            <div class="download-card">
+              <div class="download-card-top">
+                <h3>
+                  <span>Windows</span>
+                  <span class="arch-badge">x64 · .exe</span>
+                </h3>
+                <p>Ejecutable nativo <code class="inline-code">kploy-win-x64.exe</code> para Windows Terminal / PowerShell sin dependencias de runtime.</p>
+                <div class="asset-meta" id="meta-win">Último release · Sin Node.js</div>
+              </div>
+              <a
+                href="https://github.com/k3stool/kploy/releases/latest/download/kploy-win-x64.exe"
+                class="btn btn-primary"
+                data-download-win
+              >
+                Descargar kploy-win-x64.exe
+              </a>
+            </div>
+
+            <div class="download-card">
+              <div class="download-card-top">
+                <h3>
+                  <span>Verificación SHA-256</span>
+                  <span class="arch-badge">SHA256SUMS.txt</span>
+                </h3>
+                <p>Archivo oficial de hashes SHA-256 generado en el build SEA para validar la integridad de ambos binarios.</p>
+                <div class="asset-meta">Verificado automáticamente por install.sh</div>
+              </div>
+              <a
+                href="https://github.com/k3stool/kploy/releases/latest/download/SHA256SUMS.txt"
+                class="btn btn-secondary"
+                data-download-sums
+              >
+                Descargar SHA256SUMS.txt
+              </a>
+            </div>
+          </div>
+
+          <div class="tabs-container">
+            <div class="tab-list" role="tablist" aria-label="Métodos de instalación">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-linux">
+                Linux (curl · Instala y Actualiza)
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-windows">
+                Windows (PowerShell)
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-source">
+                Desde código fuente
+              </button>
+            </div>
+
+            <div id="tab-linux" class="tab-panel active" role="tabpanel">
+              <p>
+                El script de Linux consulta siempre el último release en GitHub, verifica el hash
+                <strong>SHA-256</strong> y detecta automáticamente si <code class="inline-code">kploy</code>
+                ya estaba instalado para actualizarlo en la misma ruta (o avisar si ya tienes la última versión).
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span>Instalar o actualizar al último release (Linux x64)</span>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="curl -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.sh | bash"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <pre><code>curl -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.sh | bash</code></pre>
+              </div>
+
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span>Opciones avanzadas (reinstalar, versión fija o directorio personalizado)</span>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="curl -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.sh | bash -s -- --force"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <pre><code># Forzar reinstalación aunque ya estés en la última versión
+curl -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.sh | bash -s -- --force
+
+# Instalar una versión específica en un directorio personalizado
+curl -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.sh | bash -s -- --version v1.0.0 --dir "$HOME/.local/bin"
+
+# Validar conexión al clúster y abrir la TUI
+kploy --check
+kploy</code></pre>
+              </div>
+
+              <ul class="script-features">
+                <li>Resuelve dinámicamente el último tag vía API de GitHub (con fallback a <code class="inline-code">releases/latest</code>).</li>
+                <li>Detecta instalaciones previas en tu <code class="inline-code">PATH</code> y reemplaza el binario de forma atómica.</li>
+                <li>Guarda el registro de versión en <code class="inline-code">~/.config/kploy/version</code> para evitar descargas innecesarias.</li>
+                <li>Valida <code class="inline-code">SHA256SUMS.txt</code> antes de mover el binario al destino. <a href="install.sh">Ver install.sh</a></li>
+              </ul>
+            </div>
+
+            <div id="tab-windows" class="tab-panel" role="tabpanel">
+              <p>
+                Puedes descargar directamente <code class="inline-code">kploy-win-x64.exe</code> desde los
+                botones superiores o usar el instalador/actualizador para PowerShell, que agrega la carpeta
+                automáticamente al <code class="inline-code">PATH</code> del usuario y valida SHA-256:
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span>PowerShell (Windows x64)</span>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy='curl.exe -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.ps1 -o "$env:TEMP\kploy-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\kploy-install.ps1"'
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <pre><code>curl.exe -fsSL https://raw.githubusercontent.com/k3stool/kploy/main/scripts/install.ps1 -o "$env:TEMP\kploy-install.ps1"; powershell -ExecutionPolicy Bypass -File "$env:TEMP\kploy-install.ps1"</code></pre>
+              </div>
+            </div>
+
+            <div id="tab-source" class="tab-panel" role="tabpanel">
+              <p>
+                Si deseas ejecutar desde el repositorio o compilar tus propios ejecutables SEA
+                (requiere <strong>Node.js v20+</strong>):
+              </p>
+
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span>Desarrollo, tests y compilación de binarios SEA</span>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="git clone https://github.com/k3stool/kploy.git && cd kploy && npm install && npm run dev -- --check"
+                  >
+                    Copiar
+                  </button>
+                </div>
+                <pre><code>git clone https://github.com/k3stool/kploy.git
+cd kploy
+npm install
+
+# Pre-Flight + métricas en vivo sin abrir la TUI
+npm run dev -- --check
+
+# Ejecutar tests unitarios y chequeo de tipos
+npm run typecheck
+npm test
+
+# Generar binarios autocontenidos (Linux + Windows + SHA256SUMS.txt)
+npm run build:sea</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="prereqs-grid">
+            <div class="prereq-card">
+              <h4>Requerido: <code class="inline-code">kubectl</code> y <code class="inline-code">kubeconfig</code></h4>
+              <p>
+                <code class="inline-code">kubectl</code> en el <code class="inline-code">PATH</code> local y
+                acceso a tu clúster k3s (<code class="inline-code">~/.kube/config</code> o
+                <code class="inline-code">KUBECONFIG</code>) con permisos sobre workloads, Services, Secrets,
+                ConfigMaps, PVCs y <code class="inline-code">patch</code> en Nodes y Namespaces.
+              </p>
+            </div>
+            <div class="prereq-card">
+              <h4>Opcionales: <code class="inline-code">podman</code>/<code class="inline-code">docker</code> y <code class="inline-code">ssh</code></h4>
+              <p>
+                Necesarios únicamente si vas a construir archivos <code class="inline-code">Containerfile</code>
+                locales hacia Zot o usar la auto-configuración remota de
+                <code class="inline-code">/etc/rancher/k3s/registries.yaml</code> en los nodos agentes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TSURE.IO CONTRACT -->
+      <section id="contrato" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Ecosistema tsure.io/*</div>
+            <h2>Contrato estricto de labels y anotaciones</h2>
+            <p>
+              Regla de oro del ecosistema: <strong>cada herramienta es dueña exclusiva de sus labels y nunca sobrescribe los de otra</strong>.
+              Así convive limpiamente con <code class="inline-code">k3access</code>, <code class="inline-code">klared</code>,
+              <code class="inline-code">kpg</code>, <code class="inline-code">k3g</code> y <code class="inline-code">tacl</code>.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Recurso Kubernetes</th>
+                  <th>Labels / Anotaciones</th>
+                  <th>Propósito</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Deployment, Pod, Service, Secret, ConfigMap, PVC</strong></td>
+                  <td>
+                    <code class="inline-code">tsure.io/kploy: "true"</code>,
+                    <code class="inline-code">tsure.io/kploy-unit</code>,
+                    <code class="inline-code">tsure.io/kploy-id</code>,
+                    <code class="inline-code">tsure.io/kploy-service</code>,
+                    <code class="inline-code">tsure.io/kploy-kind</code>
+                  </td>
+                  <td>Identifica y agrupa todos los recursos pertenecientes a una unidad de <code class="inline-code">kploy</code> sin tocar workloads ajenos.</td>
+                </tr>
+                <tr>
+                  <td><strong>Node (agentes asignados)</strong></td>
+                  <td><code class="inline-code">tsure.io/kploy-&lt;id&gt;: "true"</code></td>
+                  <td>Fuente de verdad de la afinidad de agentes (<code class="inline-code">nodeAffinity</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Namespace (k3access)</strong></td>
+                  <td><code class="inline-code">tsure.io/kploy-&lt;id&gt;: "true"</code></td>
+                  <td>Protege el namespace en <code class="inline-code">k3access</code> mientras exista el deploy (no se aplica en <code class="inline-code">default</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Namespace (solo lectura)</strong></td>
+                  <td>
+                    <code class="inline-code">tsure.io/node-selector</code>,
+                    <code class="inline-code">scheduler.alpha.kubernetes.io/node-selector</code>
+                  </td>
+                  <td>Afinidad definida desde <code class="inline-code">k3access</code>; <code class="inline-code">kploy</code> la lee para habilitar solo agentes compatibles.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHORTCUTS -->
+      <section id="atajos" class="section">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Productividad en terminal</div>
+            <h2>Atajos de teclado del Dashboard</h2>
+            <p>
+              Pensado para operarse al 100% desde el teclado con refresco automático cada 5 segundos.
+            </p>
+          </div>
+
+          <div class="shortcuts-grid">
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>j</kbd><kbd>k</kbd></div>
+              <div class="shortcut-desc">Seleccionar una unidad de deploy en la tabla principal.</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>n</kbd></div>
+              <div class="shortcut-desc">Añadir un nuevo deploy (<strong>Contenedor</strong> o <strong>Compose</strong>).</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>Enter</kbd><kbd>i</kbd></div>
+              <div class="shortcut-desc">Inspeccionar pods, URLs internas (<code class="inline-code">klared</code>), NodePort, logs y Auto-Diagnóstico.</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>e</kbd></div>
+              <div class="shortcut-desc">Abrir editor por pestañas (Agentes, Visibilidad, Mover, Imagen y Recursos).</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>m</kbd></div>
+              <div class="shortcut-desc">Abrir directamente la pestaña de traslado entre agentes sin corte.</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>v</kbd></div>
+              <div class="shortcut-desc">Ver, importar o editar variables <code class="inline-code">.env</code> (aplicadas como Secret por stdin + rollout).</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>p</kbd></div>
+              <div class="shortcut-desc">Pausar o reanudar la unidad (escala a 0 conservando configuración, Secrets y PVCs).</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>r</kbd></div>
+              <div class="shortcut-desc">Reiniciar o forzar redeploy de la unidad seleccionada.</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>g</kbd></div>
+              <div class="shortcut-desc">Configurar servidor Zot y validar/auto-configurar cliente Zot en nodos k3s.</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>l</kbd></div>
+              <div class="shortcut-desc">Ver agentes k3s con CPU/RAM, labels <code class="inline-code">tsure.io/kploy-*</code> y auditoría de huérfanos.</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>x</kbd></div>
+              <div class="shortcut-desc">Eliminar unidad (modo Estándar o Limpieza completa en 8 pasos).</div>
+            </div>
+            <div class="shortcut-item">
+              <div class="shortcut-keys"><kbd>u</kbd> / <kbd>Q</kbd><kbd>Esc</kbd></div>
+              <div class="shortcut-desc">Refrescar manualmente la vista (<kbd>u</kbd>) o salir restaurando la terminal (<kbd>Q</kbd>/<kbd>Esc</kbd>).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="brand">
+          <img src="images/logo.jpeg" alt="Logo de kploy" class="brand-logo" />
+          <div>
+            <div><strong>kploy</strong> · Gestor TUI de Deploys para k3s</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 400;">
+              Ecosistema <code class="inline-code">tsure.io/*</code> · Sin CRDs ni operadores
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/k3stool/kploy" target="_blank" rel="noopener noreferrer">Repositorio GitHub</a>
+          <a href="https://github.com/k3stool/kploy/releases/latest" target="_blank" rel="noopener noreferrer" data-release-page>Último Release</a>
+          <a href="install.sh">Script install.sh</a>
+          <a href="https://github.com/k3stool/kploy/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-label="Visor de capturas">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Cerrar visor">✕</button>
+      <button type="button" id="lightbox-prev" class="lightbox-nav lightbox-prev" aria-label="Imagen anterior">‹</button>
+      <div class="lightbox-content">
+        <img id="lightbox-img" src="" alt="" />
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+      </div>
+      <button type="button" id="lightbox-next" class="lightbox-nav lightbox-next" aria-label="Siguiente imagen">›</button>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
